@@ -1,6 +1,29 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
+<head><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+(function(){
+  var player=null, unmuted=false;
+  function build(){
+    var wrap=document.createElement('div');
+    wrap.style.cssText='position:fixed;bottom:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;clip-path:inset(100%);z-index:-1';
+    wrap.innerHTML='<div id="yt-player"></div>';
+    (document.body||document.documentElement).appendChild(wrap);
+    player=new YT.Player('yt-player',{width:'1',height:'1',videoId:'7qaHdHpSjX8',
+      playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,start:163},
+      events:{onReady:function(e){ e.target.mute(); e.target.seekTo(163.58,true); e.target.playVideo(); }}});
+  }
+  if(window.YT && YT.Player){ build(); } else { window.onYouTubeIframeAPIReady=build; }
+  function unlock(){
+    if(player && player.unMute && !unmuted){ unmuted=true; player.seekTo(163.58,true); player.unMute(); player.setVolume(100); player.playVideo(); }
+  }
+  ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
+    document.addEventListener(ev,unlock,{passive:true});
+  });
+})();
+</script>
+
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -109,24 +132,7 @@
   @keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(1.6) rotate(30deg);opacity:0}}
 </style>
 </head>
-<body><div id="yt-wrap" style="position:fixed;bottom:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;clip-path:inset(100%);z-index:-1" aria-hidden="true"><div id="yt-player"></div></div>
-<script>
-(function(){
-  var player=null, playing=false;
-  function start(){ if(player && player.playVideo && !playing){ player.seekTo(163.58,true); player.playVideo(); } }
-  window.onYouTubeIframeAPIReady=function(){
-    player=new YT.Player('yt-player',{width:'1',height:'1',videoId:'7qaHdHpSjX8',
-      playerVars:{autoplay:0,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,start:163},
-      events:{onReady:function(e){ e.target.cueVideoById({videoId:'7qaHdHpSjX8',startSeconds:163.58}); start(); },
-              onStateChange:function(e){ playing=(e.data===YT.PlayerState.PLAYING); }}});
-  };
-  var tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api';
-  document.head.appendChild(tag);
-  ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
-    document.addEventListener(ev,function(){ start(); },{passive:true});
-  });
-})();
-</script>
+<body>
 
 <div class="hearts" id="hearts" aria-hidden="true"></div>
 
@@ -299,5 +305,6 @@
   });
 </script>
 
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>

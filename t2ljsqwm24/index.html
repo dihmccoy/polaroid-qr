@@ -280,5 +280,30 @@
     }
   });
 </script>
+
+<section id="nossa-musica" style="max-width:560px;margin:8px auto 48px;padding:0 20px;text-align:center;font-family:inherit">
+  <h2 style="font-size:1.5rem;margin:0 0 6px">🎵 Nossa música</h2>
+  <p style="opacity:.75;margin:0 0 16px">In Case You Didn't Know — Brett Young</p>
+  <button id="play-musica" style="background:#e02850;color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:1.05rem;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(224,40,80,.35)">▶ Tocar do nosso trecho</button>
+  <div id="spotify-embed" style="margin-top:18px"></div>
+</section>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+<script>
+(function(){
+  var controller=null, wantPlay=false;
+  window.onSpotifyIframeApiReady=function(IFrameAPI){
+    IFrameAPI.createController(document.getElementById('spotify-embed'),
+      {uri:'spotify:track:10M2Ex445zw585Ducldzkw', width:'100%', height:152},
+      function(c){ controller=c;
+        c.addListener('ready',function(){ c.seek(167); if(wantPlay){c.play();} });
+      });
+  };
+  document.getElementById('play-musica').addEventListener('click',function(){
+    wantPlay=true;
+    if(controller){ controller.seek(167); controller.play(); }
+    this.textContent='❤ Tocando pra você';
+  });
+})();
+</script>
 </body>
 </html>

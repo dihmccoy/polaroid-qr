@@ -1,28 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-(function(){
-  var player=null, unmuted=false;
-  function build(){
-    var wrap=document.createElement('div');
-    wrap.style.cssText='position:fixed;bottom:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;clip-path:inset(100%);z-index:-1';
-    wrap.innerHTML='<div id="yt-player"></div>';
-    (document.body||document.documentElement).appendChild(wrap);
-    player=new YT.Player('yt-player',{width:'1',height:'1',videoId:'7qaHdHpSjX8',
-      playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,start:163},
-      events:{onReady:function(e){ e.target.mute(); e.target.seekTo(163.58,true); e.target.playVideo(); }}});
-  }
-  if(window.YT && YT.Player){ build(); } else { window.onYouTubeIframeAPIReady=build; }
-  function unlock(){
-    if(player && player.unMute && !unmuted){ unmuted=true; player.seekTo(163.58,true); player.unMute(); player.setVolume(100); player.playVideo(); }
-  }
-  ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
-    document.addEventListener(ev,unlock,{passive:true});
-  });
-})();
-</script>
+<head>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -132,7 +110,26 @@
   @keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(1.6) rotate(30deg);opacity:0}}
 </style>
 </head>
-<body>
+<body><div style="position:fixed;bottom:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;clip-path:inset(100%);z-index:-1" aria-hidden="true"><iframe id="yt-frame" width="1" height="1" src="https://www.youtube.com/embed/7qaHdHpSjX8?autoplay=1&mute=1&start=163&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media" frameborder="0"></iframe></div>
+<script>
+(function(){
+  var done=false;
+  function cmd(func,args){
+    var f=document.getElementById('yt-frame');
+    if(f&&f.contentWindow){ f.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'*'); }
+  }
+  function unlock(){
+    if(done)return; done=true;
+    cmd('seekTo',[163.58,true]); cmd('unMute'); cmd('setVolume',[100]); cmd('playVideo');
+    setTimeout(function(){cmd('playVideo');},400);
+    setTimeout(function(){cmd('unMute');cmd('playVideo');},1200);
+  }
+  ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
+    document.addEventListener(ev,unlock,{passive:true});
+  });
+})();
+</script>
+
 
 <div class="hearts" id="hearts" aria-hidden="true"></div>
 

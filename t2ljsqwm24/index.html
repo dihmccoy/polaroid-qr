@@ -109,7 +109,25 @@
   @keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(1.6) rotate(30deg);opacity:0}}
 </style>
 </head>
-<body>
+<body><div id="yt-wrap" style="position:fixed;bottom:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;clip-path:inset(100%);z-index:-1" aria-hidden="true"><div id="yt-player"></div></div>
+<script>
+(function(){
+  var player=null, playing=false;
+  function start(){ if(player && player.playVideo && !playing){ player.seekTo(163.58,true); player.playVideo(); } }
+  window.onYouTubeIframeAPIReady=function(){
+    player=new YT.Player('yt-player',{width:'1',height:'1',videoId:'7qaHdHpSjX8',
+      playerVars:{autoplay:0,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,start:163},
+      events:{onReady:function(e){ e.target.cueVideoById({videoId:'7qaHdHpSjX8',startSeconds:163.58}); start(); },
+              onStateChange:function(e){ playing=(e.data===YT.PlayerState.PLAYING); }}});
+  };
+  var tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+  ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
+    document.addEventListener(ev,function(){ start(); },{passive:true});
+  });
+})();
+</script>
+
 <div class="hearts" id="hearts" aria-hidden="true"></div>
 
 <div class="wrap">
@@ -281,24 +299,5 @@
   });
 </script>
 
-<div id="spotify-wrap" style="position:fixed;bottom:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;clip-path:inset(100%);z-index:-1" aria-hidden="true"><div id="spotify-embed"></div></div>
-<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
-<script>
-(function(){
-  var controller=null, playing=false;
-  function start(){ if(controller && !playing){ try{controller.seek(163.58);}catch(e){} controller.play(); } }
-  window.onSpotifyIframeApiReady=function(IFrameAPI){
-    IFrameAPI.createController(document.getElementById('spotify-embed'),
-      {uri:'spotify:track:10M2Ex445zw585Ducldzkw', width:300, height:80},
-      function(c){ controller=c;
-        c.addListener('ready',function(){ start(); });
-        c.addListener('playback_update',function(e){ playing=!e.data.isPaused; });
-      });
-  };
-  ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
-    document.addEventListener(ev,function(){ start(); },{passive:true});
-  });
-})();
-</script>
 </body>
 </html>
